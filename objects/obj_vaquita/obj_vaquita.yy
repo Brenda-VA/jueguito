@@ -31,8 +31,8 @@
   "resourceVersion":"2.0",
   "solid":false,
   "spriteId":{
-    "name":"VAQUITA",
-    "path":"sprites/VAQUITA/VAQUITA.yy",
+    "name":"spr_vaquita_idle",
+    "path":"sprites/spr_vaquita_idle/spr_vaquita_idle.yy",
   },
   "spriteMaskId":null,
   "visible":true,

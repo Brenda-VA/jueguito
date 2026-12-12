@@ -1,109 +1,69 @@
-/// @DnDAction : YoYo Games.Common.Variable
-/// @DnDVersion : 1
-/// @DnDHash : 6F99A411
-/// @DnDArgument : "expr" "walk_speed"
-/// @DnDArgument : "var" "move_speed"
-move_speed = walk_speed;
+// Movimiento básico del jugador
 
-/// @DnDAction : YoYo Games.Common.Variable
-/// @DnDVersion : 1
-/// @DnDHash : 476A935C
-/// @DnDArgument : "expr" "false"
-/// @DnDArgument : "var" "is_running"
-is_running = false;
+/* Comprobamos qué teclas está pulsando el jugador.
+keyboard_check() devuelve 1 si la tecla está pulsada y 0 si no lo está.
+Restamos los resultados de las teclas opuestas para determinar hacia dónde quiere moverse el jugador.
+Si se pulsan dos teclas opuestas simultáneamente, sus valores se cancelan y el resultado es 0           */
+var _move_x =
+    (keyboard_check(ord("D")) || keyboard_check(vk_right))
+    -
+    (keyboard_check(ord("A")) || keyboard_check(vk_left));
 
-/// @DnDAction : YoYo Games.Mouse & Keyboard.If_Key_Down
-/// @DnDVersion : 1
-/// @DnDHash : 1B1376AB
-/// @DnDArgument : "key" "vk_control"
-var l1B1376AB_0;l1B1376AB_0 = keyboard_check(vk_control);if (l1B1376AB_0){	/// @DnDAction : YoYo Games.Common.Variable
-	/// @DnDVersion : 1
-	/// @DnDHash : 77C2AED0
-	/// @DnDInput : 2
-	/// @DnDParent : 1B1376AB
-	/// @DnDArgument : "expr" "run_speed"
-	/// @DnDArgument : "expr_1" "true"
-	/// @DnDArgument : "var" "move_speed"
-	/// @DnDArgument : "var_1" "is_running"
-	move_speed = run_speed;
-	is_running = true;}
+var _move_y =
+    (keyboard_check(ord("S")) || keyboard_check(vk_down))
+    -
+    (keyboard_check(ord("W")) || keyboard_check(vk_up));
 
-/// @DnDAction : YoYo Games.Common.Variable
-/// @DnDVersion : 1
-/// @DnDHash : 67EBE8D5
-/// @DnDArgument : "var" "move_y"
-move_y = 0;
+/* Calculamos la magnitud de la intención de movimiento, es decir, la longitud total del vector 
+formado por el movimiento horizontal y vertical, se usa el teorema de Pitágoras para calcularla.
+Si el jugador se mueve en una sola dirección, la magnitud será 1.
+Si se mueve en diagonal, la magnitud será aproximadamente 1.4142, porque está combinando 
+el movimiento horizontal y vertical simultáneamente.
+Si no se mueve, la magnitud será 0              */
+var _magnitude = sqrt(
+    _move_x * _move_x + _move_y * _move_y
+);
 
-/// @DnDAction : YoYo Games.Common.Variable
-/// @DnDVersion : 1
-/// @DnDHash : 65C03C90
-/// @DnDArgument : "var" "move_x"
-move_x = 0;
+/* Normalizamos el vector de movimiento para evitar que el jugador se desplace más rápido en diagonal.
+Dividimos cada componente entre la magnitud total para conseguir que el vector tenga una longitud de 1,
+conservando su dirección original.
+Por ejemplo, si el jugador quiere moverse en diagonal hacia abajo y hacia la derecha:
+    Antes de normalizar:
+    _move_x = 1
+    _move_y = 1
 
-/// @DnDAction : YoYo Games.Mouse & Keyboard.If_Key_Down
-/// @DnDVersion : 1
-/// @DnDHash : 19C46847
-/// @DnDArgument : "key" "ord("D")"
-var l19C46847_0;l19C46847_0 = keyboard_check(ord("D"));if (l19C46847_0){	/// @DnDAction : YoYo Games.Common.Variable
-	/// @DnDVersion : 1
-	/// @DnDHash : 745F7992
-	/// @DnDParent : 19C46847
-	/// @DnDArgument : "expr" "1"
-	/// @DnDArgument : "expr_relative" "1"
-	/// @DnDArgument : "var" "move_x"
-	move_x += 1;}
+    Después de normalizar:
+    _move_x = 0.7071
+    _move_y = 0.7071
 
-/// @DnDAction : YoYo Games.Mouse & Keyboard.If_Key_Down
-/// @DnDVersion : 1
-/// @DnDHash : 60C6924A
-/// @DnDArgument : "key" "ord("A")"
-var l60C6924A_0;l60C6924A_0 = keyboard_check(ord("A"));if (l60C6924A_0){	/// @DnDAction : YoYo Games.Common.Variable
-	/// @DnDVersion : 1
-	/// @DnDHash : 2AF423FB
-	/// @DnDParent : 60C6924A
-	/// @DnDArgument : "expr" "-1"
-	/// @DnDArgument : "expr_relative" "1"
-	/// @DnDArgument : "var" "move_x"
-	move_x += -1;}
+Así reducimos proporcionalmente ambos componentes para que la velocidad total sea la misma en todas
+las direcciones.
+Comprobamos que la magnitud sea mayor que 0 para evitar una división entre cero cuando el jugador
+permanece quieto            */
+if (_magnitude > 0) {
+    _move_x /= _magnitude;
+    _move_y /= _magnitude;
+}
 
-/// @DnDAction : YoYo Games.Mouse & Keyboard.If_Key_Down
-/// @DnDVersion : 1
-/// @DnDHash : 01FD06D7
-/// @DnDArgument : "key" "ord("W")"
-var l01FD06D7_0;l01FD06D7_0 = keyboard_check(ord("W"));if (l01FD06D7_0){	/// @DnDAction : YoYo Games.Common.Variable
-	/// @DnDVersion : 1
-	/// @DnDHash : 25D38A29
-	/// @DnDParent : 01FD06D7
-	/// @DnDArgument : "expr" "-1"
-	/// @DnDArgument : "expr_relative" "1"
-	/// @DnDArgument : "var" "move_y"
-	move_y += -1;}
+/* Calculamos cuántos píxeles debe desplazarse realmente el jugador en cada eje durante este Step.
+Multiplicamos la dirección normalizada por move_speed, que representa la velocidad de movimiento del jugador.
+Por ejemplo, si move_speed vale 2:
+    Movimiento hacia la derecha:
+    Desplazamiento X = 1 * 2 = 2
+    Desplazamiento Y = 0 * 2 = 0
 
-/// @DnDAction : YoYo Games.Mouse & Keyboard.If_Key_Down
-/// @DnDVersion : 1
-/// @DnDHash : 407FCCAB
-/// @DnDArgument : "key" "ord("S")"
-var l407FCCAB_0;l407FCCAB_0 = keyboard_check(ord("S"));if (l407FCCAB_0){	/// @DnDAction : YoYo Games.Common.Variable
-	/// @DnDVersion : 1
-	/// @DnDHash : 133D9172
-	/// @DnDParent : 407FCCAB
-	/// @DnDArgument : "expr" "1"
-	/// @DnDArgument : "expr_relative" "1"
-	/// @DnDArgument : "var" "move_y"
-	move_y += 1;}
+    Movimiento en diagonal hacia abajo y la derecha:
+    Desplazamiento X = 0.7071 * 2 = 1.4142
+    Desplazamiento Y = 0.7071 * 2 = 1.4142
+En ambos casos, la distancia total recorrida será de 2 píxeles por Step  */
+var _displacement_x = _move_x * move_speed;
+var _displacement_y = _move_y * move_speed;
 
-/// @DnDAction : YoYo Games.Common.Variable
-/// @DnDVersion : 1
-/// @DnDHash : 5280B973
-/// @DnDArgument : "expr" "move_x * move_speed"
-/// @DnDArgument : "expr_relative" "1"
-/// @DnDArgument : "var" "x"
-x += move_x * move_speed;
+/*  Aplicamos el desplazamiento calculado a la posición actual del jugador dentro de la habitación.
+Las variables x e y son variables propias de GameMaker que representan la posición de la instancia.
+Utilizamos += para sumar el desplazamiento a la posición actual, en lugar de reemplazarla.
+Como este código se ejecuta en el evento Step, el personaje seguirá desplazándose mientras el
+jugador mantenga pulsadas las teclas             */
+x += _displacement_x;
+y += _displacement_y;
 
-/// @DnDAction : YoYo Games.Common.Variable
-/// @DnDVersion : 1
-/// @DnDHash : 1C040FCD
-/// @DnDArgument : "expr" "move_y * move_speed"
-/// @DnDArgument : "expr_relative" "1"
-/// @DnDArgument : "var" "y"
-y += move_y * move_speed;
