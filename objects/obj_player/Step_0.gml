@@ -1,16 +1,12 @@
-/// @description Actualización del movimiento del jugador.
+/// @description Coordina el movimiento del jugador.
 
-// 1. Obtener la intención de movimiento.
-var _move_x = keyboard_check(ord("D"))
-            - keyboard_check(ord("A"));
-
-var _move_y = keyboard_check(ord("S"))
-            - keyboard_check(ord("W"));
+// 1. Obtener la intención desde el sistema de entrada.
+var _direction = input_get_move_direction();
 
 // 2. Calcular el desplazamiento.
 var _displacement = movement_calculate_displacement(
-    _move_x,
-    _move_y,
+    _direction.x,
+    _direction.y,
     move_speed
 );
 

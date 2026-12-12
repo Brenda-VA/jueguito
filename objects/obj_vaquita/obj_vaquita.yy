@@ -2,15 +2,15 @@
   "$GMObject":"",
   "%Name":"obj_vaquita",
   "eventList":[
-    {"$GMEvent":"v1","%Name":"","collisionObjectId":null,"eventNum":0,"eventType":0,"isDnD":true,"name":"","resourceType":"GMEvent","resourceVersion":"2.0",},
-    {"$GMEvent":"v1","%Name":"","collisionObjectId":null,"eventNum":0,"eventType":3,"isDnD":true,"name":"","resourceType":"GMEvent","resourceVersion":"2.0",},
+    {"$GMEvent":"v1","%Name":"","collisionObjectId":null,"eventNum":0,"eventType":0,"isDnD":false,"name":"","resourceType":"GMEvent","resourceVersion":"2.0",},
+    {"$GMEvent":"v1","%Name":"","collisionObjectId":null,"eventNum":0,"eventType":3,"isDnD":false,"name":"","resourceType":"GMEvent","resourceVersion":"2.0",},
   ],
   "managed":true,
   "name":"obj_vaquita",
   "overriddenProperties":[],
   "parent":{
-    "name":"Player",
-    "path":"folders/Objects/Player.yy",
+    "name":"Companions",
+    "path":"folders/Objects/Companions.yy",
   },
   "parentObjectId":null,
   "persistent":false,
@@ -34,6 +34,9 @@
     "name":"spr_vaquita_idle",
     "path":"sprites/spr_vaquita_idle/spr_vaquita_idle.yy",
   },
-  "spriteMaskId":null,
+  "spriteMaskId":{
+    "name":"spr_mask_vaquita",
+    "path":"sprites/spr_mask_vaquita/spr_mask_vaquita.yy",
+  },
   "visible":true,
 }
