@@ -1,4 +1,4 @@
-/// @description que Vaquita siga siguiendo a su objetivo
+ /// @description que Vaquita siga siguiendo a su objetivo
 
 // 1. Comprobar que el objetivo continúa existiendo
 if (!instance_exists(follow_target)) {
